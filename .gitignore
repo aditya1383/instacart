@@ -1,0 +1,11 @@
+
+# Ignore node_modules everywhere
+node_modules/
+
+# Ignore environment files in both server and client
+server/.env
+client/.env
+
+# (Optional) ignore build outputs if you have them
+server/dist/
+client/dist/
