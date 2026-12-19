@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { useAppContext } from '../../context/AppContext'
 import { assets, dummyOrders } from '../../assets/assets';
-import axios from 'axios';
+// import axios from 'axios';
 import toast from 'react-hot-toast';
 import { data } from 'react-router-dom';
 
 export default function Orders() {
-  const {currency} = useAppContext();
+  const {currency,axios} = useAppContext();
   const [orders, setOrders] = useState([]);
+  const [riders,setRiders] = useState([]);
+  const [selectedRiders, setSelectedRiders] = useState({});
 
   const fetchOrders = async() => {
     // setOrders(dummyOrders);
@@ -23,8 +25,70 @@ export default function Orders() {
     }
   }
 
+  const assignRider = async (orderId) => {
+    try {
+
+        const riderId = selectedRiders[orderId];
+
+        if (!riderId) {
+            return toast.error("Please select a rider");
+        }
+
+        const { data } = await axios.put(
+            '/api/order/assign-rider',
+            {
+                orderId,
+                riderId
+            }
+        );
+
+        if (data.success) {
+
+            toast.success(data.message);
+
+            fetchOrders();
+
+        } else {
+
+            toast.error(data.message);
+
+        }
+
+    } catch (error) {
+
+        toast.error(error.message);
+
+    }
+}
+
+  const fetchRiders = async () => {
+    try {
+
+        const { data } = await axios.get(
+            '/api/seller/riders/approved'
+        );
+
+        if (data.success) {
+
+            setRiders(data.riders);
+
+        } else {
+
+            toast.error(data.message);
+
+        }
+
+    } catch (error) {
+
+        toast.error(error.message);
+
+    }
+}
+
+
   useEffect(() => {
     fetchOrders();
+     fetchRiders();
   },[]);
 
   return (
@@ -59,6 +123,62 @@ export default function Orders() {
                         <p>Date: {new Date(order.createdAt).toLocaleString()}</p>
                         <p>Payment: {order.isPaid ? "Paid" : "Pending"}</p>
                     </div>
+                   <div className="flex flex-col gap-2">
+
+    {order.assignedRider ? (
+
+        <div className="bg-green-50 border border-green-200 rounded p-3">
+
+            <p className="text-green-700 font-medium">
+                ✅ Assigned To:
+                {" "}
+                {order.assignedRider.name}
+            </p>
+
+        </div>
+
+    ) : (
+
+        <>
+            <select
+                value={selectedRiders[order._id] || ""}
+                onChange={(e) =>
+                    setSelectedRiders({
+                        ...selectedRiders,
+                        [order._id]: e.target.value
+                    })
+                }
+                className="border px-3 py-2 rounded"
+            >
+                <option value="">
+                    Select Rider
+                </option>
+
+                {riders.map((rider) => (
+
+                    <option
+                        key={rider._id}
+                        value={rider._id}
+                    >
+                        {rider.name}
+                    </option>
+
+                ))}
+
+            </select>
+
+            <button
+                onClick={() =>
+                    assignRider(order._id)
+                }
+                className="bg-primary text-white px-4 py-2 rounded"
+            >
+                Assign Rider
+            </button>
+        </>
+    )}
+
+</div>
                 </div>
             ))}
         </div>

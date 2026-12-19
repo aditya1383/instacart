@@ -23,8 +23,24 @@ export default function MyOrders() {
     useEffect(() => {
         if(user) {
             fetchMyOrders();
+
+            const interval = setInterval(() => {
+                fetchMyOrders();
+            },10000);
+
+            return () => {
+                clearInterval(interval);
+            }
         }
     },[user])
+
+    const deliverySteps = [
+    "Order Placed",
+    "Assigned",
+    "Picked Up",
+    "Out For Delivery",
+    "Delivered"
+];
 
   return (
     <div className='mt-16 pb-16'>
@@ -56,7 +72,56 @@ export default function MyOrders() {
 
                         <div className='flex flex-col justify-center md:ml-8 mb-4 md:mb-0'>
                             <p>Quantity: {item.quantity || "1"}</p>
-                            <p>Status: {order.status}</p>
+                            {/* <p>Status: {order.status}</p> */}
+                            <div className="mt-2">
+
+    <p className="font-medium text-gray-800 mb-2">
+        Delivery Progress
+    </p>
+
+    {deliverySteps.map((step, index) => {
+
+        const completedSteps =
+            order.trackingHistory?.map(
+                track => track.status
+            ) || []; // here tracking history is an array of objects, so we are mapping it to get the status of each object and storing it in completedSteps array so [{status: "Order Placed", date: "2023-08-01"}, {status: "Picked Up", date: "2023-08-02"}] => ["Order Placed", "Picked Up"] is converted into ["Order Placed", "Picked Up"] and if trackingHistory is undefined then we are returning an empty array so that it doesn't break the code
+
+        const currentStatus = order.status;//as customer dont see timeline clearly can be confused so we display curr status diff from remain and complete status which is tick mark and remaining is circle mark so we can see clearly what is the current status of order
+
+        const isCurrent = currentStatus === step; // check if the current status is equal to the step we are iterating over so we can highlight it in different color   
+        const isCompleted =
+            completedSteps.includes(step);
+
+        return (
+            <p
+                key={index}
+                className={`text-sm ${
+                    isCurrent
+            ? "text-blue-600 font-semibold"
+            : isCompleted
+            ? "text-green-600"
+            : "text-gray-400"
+                }`}
+            >
+                {isCurrent
+            ? "🔵"
+            : isCompleted
+            ? "✅"
+            : "⚪"}{" "} {step}
+            </p>
+        );
+    })}
+
+</div>
+<p className="font-medium text-blue-600">
+    Current Status: {order.status}
+</p>
+
+{order.assignedRider && (
+    <p>
+        Rider: {order.assignedRider.name}
+    </p>
+)}
                             <p>Date: {new Date(order.createdAt).toLocaleString()}</p>
                         </div>
                         <p className='text-primary text-lg font-medium'>
@@ -70,3 +135,36 @@ export default function MyOrders() {
     </div>
   )
 }
+
+
+// optimized code 
+/*const x = 10; ❌ JavaScript statements are not allowed directly inside JSX.
+so we need to write incside func ok 
+{myOrders.map((order) => {
+
+    const completedSteps =
+        order.trackingHistory?.map(
+            track => track.status
+        ) || [];
+
+    return (
+        <div>
+
+            {deliverySteps.map((step,index) => {
+
+                const isCompleted =
+                    completedSteps.includes(step);
+
+                return (
+                    <p key={index}>
+                        {isCompleted ? "✅" : "⚪"} {step}
+                    </p>
+                );
+
+            })}
+
+        </div>
+    );
+
+})}
+*/
