@@ -30,6 +30,19 @@ const orderSchema = new mongoose.Schema({
   amount: { type: Number, required: true },
   address: { type: mongoose.Schema.Types.ObjectId, ref: "address", required: true },
   status: { type: String, default: "Order placed" },
+  assignedRider: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "user",
+    default:null
+  },
+
+  trackingHistory: [{//// array preserves all status updates so customer can view complete delivery timeline otherwuse only obj{} will overwrite val
+    status: {type: String},// so in forntend we can show all status updates in timeline to user that order palce date too delivey date timeline
+    date: {
+      type: Date,
+      default: Date.now,
+    },
+  }],
   paymentType: { type: String, required: true },
   isPaid: { type: Boolean, default: false }
 }, { timestamps: true });
