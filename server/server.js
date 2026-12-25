@@ -20,7 +20,7 @@ await connectCloudinary();
 
 
 // Allowed Origins
-const allowedOrigins = [`http://localhost:5173`, 'https://instacart-zg61.onrender.com','https://instacart-sepia.vercel.app/'];
+const allowedOrigins = [`http://localhost:5173`, 'https://instacart-zg61.onrender.com','https://instacart-sepia.vercel.app'];
 
 app.post('/stripe', express.raw({type:'application/json'}), stripeWebhooks); // for webhooks of stripe
 // middleware for parsing
